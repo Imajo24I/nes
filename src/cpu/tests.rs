@@ -137,7 +137,7 @@ pub fn test_instructions() {
     });
 
     println!(
-        "Total time for all tests: {:?} seconds\n",
+        "Total time for all cpu tests: {:?} seconds\n",
         total.elapsed().as_secs_f32()
     );
 }
