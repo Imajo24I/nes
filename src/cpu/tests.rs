@@ -1,4 +1,5 @@
 use crate::cpu::Cpu;
+use anyhow::Result;
 use rayon::prelude::*;
 use serde::Deserialize;
 use serde_json::from_reader;
@@ -6,6 +7,7 @@ use std::cell::RefCell;
 use std::fs::File;
 use std::io::BufReader;
 use std::panic::catch_unwind;
+use std::path::Path;
 use std::rc::Rc;
 use std::time::Instant;
 
@@ -14,8 +16,12 @@ pub struct Bus {
 }
 
 impl Bus {
-    fn new() -> Self {
+    fn default() -> Self {
         Self { ram: [0; 65536] }
+    }
+
+    pub fn new(_: &Path) -> Result<Self> {
+        Ok(Self::default())
     }
 
     pub fn cpu_read(&self, addr: u16) -> u8 {
@@ -61,7 +67,7 @@ pub fn test_instructions() {
 
     (0..=u8::MAX).into_par_iter().for_each(|instruction| {
         for test in load_instruction_tests(instruction) {
-            let mut cpu = Cpu::new(Rc::new(RefCell::new(Bus::new())));
+            let mut cpu = Cpu::new(Rc::new(RefCell::new(Bus::default())));
 
             // Prepare CPU State
             let state = &test.initial_state;

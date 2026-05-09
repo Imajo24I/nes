@@ -1,14 +1,14 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-#[cfg(not(test))]
+#[cfg(not(feature = "test_cpu"))]
 use crate::bus::Bus;
-#[cfg(test)]
+#[cfg(feature = "test_cpu")]
 use crate::cpu::tests::Bus;
+#[cfg(feature = "test_cpu")]
+pub mod tests;
 
 mod instructions;
-#[cfg(test)]
-mod tests;
 
 pub struct Cpu {
     pc: u16,
@@ -24,7 +24,7 @@ pub struct Cpu {
 }
 
 impl Cpu {
-    fn new(bus: Rc<RefCell<Bus>>) -> Self {
+    pub fn new(bus: Rc<RefCell<Bus>>) -> Self {
         Self {
             pc: 0,
             x_reg: 0,
