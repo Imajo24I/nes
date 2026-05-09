@@ -1,3 +1,11 @@
+use std::cell::RefCell;
+use std::rc::Rc;
+
+#[cfg(not(test))]
+use crate::bus::Bus;
+#[cfg(test)]
+use crate::cpu::tests::Bus;
+
 mod instructions;
 #[cfg(test)]
 mod tests;
@@ -8,20 +16,15 @@ pub struct Cpu {
     y_reg: u8,
     a_reg: u8,
     s_reg: u8,
-
     status: u8,
-
-    #[cfg(not(test))]
-    bus: crate::bus::Bus,
-    #[cfg(test)]
-    bus: tests::Bus,
 
     cycles: u8,
     halted: bool,
+    bus: Rc<RefCell<Bus>>,
 }
 
-impl Default for Cpu {
-    fn default() -> Self {
+impl Cpu {
+    fn new(bus: Rc<RefCell<Bus>>) -> Self {
         Self {
             pc: 0,
             x_reg: 0,
@@ -30,13 +33,9 @@ impl Default for Cpu {
             s_reg: 0xFF,
             status: 0b00100100,
 
-            #[cfg(not(test))]
-            bus: crate::bus::Bus::default(),
-            #[cfg(test)]
-            bus: tests::Bus::default(),
-
             cycles: 0,
             halted: false,
+            bus,
         }
     }
 }
@@ -61,11 +60,11 @@ impl Cpu {
     }
 
     fn read(&self, addr: u16) -> u8 {
-        self.bus.read(addr)
+        self.bus.borrow().cpu_read(addr)
     }
 
     fn write(&mut self, addr: u16, data: u8) {
-        self.bus.write(addr, data);
+        self.bus.borrow_mut().cpu_write(addr, data);
     }
 
     fn enable_flag(&mut self, flag: StatusFlag) {

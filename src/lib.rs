@@ -1,2 +1,5 @@
-pub mod bus;
-pub mod cpu;
+pub mod system;
+mod cpu;
+mod ppu;
+mod cartridge;
+mod bus;

@@ -2,27 +2,27 @@ use crate::cpu::Cpu;
 use rayon::prelude::*;
 use serde::Deserialize;
 use serde_json::from_reader;
+use std::cell::RefCell;
 use std::fs::File;
 use std::io::BufReader;
 use std::panic::catch_unwind;
+use std::rc::Rc;
 use std::time::Instant;
 
 pub struct Bus {
     pub ram: [u8; 65536],
 }
 
-impl Default for Bus {
-    fn default() -> Self {
+impl Bus {
+    fn new() -> Self {
         Self { ram: [0; 65536] }
     }
-}
 
-impl Bus {
-    pub fn read(&self, addr: u16) -> u8 {
+    pub fn cpu_read(&self, addr: u16) -> u8 {
         self.ram[addr as usize]
     }
 
-    pub fn write(&mut self, addr: u16, data: u8) {
+    pub fn cpu_write(&mut self, addr: u16, data: u8) {
         self.ram[addr as usize] = data;
     }
 }
@@ -61,7 +61,7 @@ pub fn test_instructions() {
 
     (0..=u8::MAX).into_par_iter().for_each(|instruction| {
         for test in load_instruction_tests(instruction) {
-            let mut cpu = Cpu::default();
+            let mut cpu = Cpu::new(Rc::new(RefCell::new(Bus::new())));
 
             // Prepare CPU State
             let state = &test.initial_state;
@@ -82,17 +82,32 @@ pub fn test_instructions() {
             // Compare States
             let state = test.final_state;
 
+            // Extract CPU state before catch_unwind to avoid UnsafeCell issues
+            let cpu_pc = cpu.pc;
+            let cpu_a = cpu.a_reg;
+            let cpu_x = cpu.x_reg;
+            let cpu_y = cpu.y_reg;
+            let cpu_s = cpu.s_reg;
+            let cpu_status = cpu.status;
+            let cpu_cycles = cpu.cycles;
+
+            let mut actual_ram = std::collections::HashMap::new();
+            for (addr, _) in &state.ram {
+                actual_ram.insert(*addr, cpu.read(*addr));
+            }
+
+            // Assert correct state
             if let Err(err) = catch_unwind(|| {
-                assert_eq!(cpu.pc, state.pc);
-                assert_eq!(cpu.a_reg, state.a);
-                assert_eq!(cpu.x_reg, state.x);
-                assert_eq!(cpu.y_reg, state.y);
-                assert_eq!(cpu.s_reg, state.s);
-                assert_eq!(cpu.status, state.p);
-                assert_eq!((cpu.cycles + 1) as usize, test.cycles.len());
+                assert_eq!(cpu_pc, state.pc);
+                assert_eq!(cpu_a, state.a);
+                assert_eq!(cpu_x, state.x);
+                assert_eq!(cpu_y, state.y);
+                assert_eq!(cpu_s, state.s);
+                assert_eq!(cpu_status, state.p);
+                assert_eq!((cpu_cycles + 1) as usize, test.cycles.len());
 
                 for (addr, value) in state.ram.clone() {
-                    assert_eq!(cpu.read(addr), value);
+                    assert_eq!(actual_ram[&addr], value);
                 }
             }) {
                 // Print out relevant states for debugging purposes
