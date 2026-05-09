@@ -29,11 +29,11 @@ impl Cartridge {
             reader.seek_relative(TRAINER_SIZE)?;
         }
 
-        let mut prg_rom = Vec::with_capacity((header.prg_rom_chunks as usize) * PRG_ROM_BANK_SIZE);
-        reader.read(&mut prg_rom)?;
+        let mut prg_rom = vec![0; (header.prg_rom_chunks as usize) * PRG_ROM_BANK_SIZE];
+        reader.read_exact(&mut prg_rom)?;
 
-        let mut chr_rom = Vec::with_capacity((header.chr_rom_chunks as usize) * CHR_ROM_BANK_SIZE);
-        reader.read(&mut chr_rom)?;
+        let mut chr_rom = vec![0; (header.chr_rom_chunks as usize) * CHR_ROM_BANK_SIZE];
+        reader.read_exact(&mut chr_rom)?;
 
         Ok(Self {
             prg_rom,

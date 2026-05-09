@@ -1,28 +1,26 @@
 use crate::cpu::instructions::AddressingMode::*;
 use crate::cpu::{Cpu, StatusFlag};
 
-type I = Instruction;
-
 #[rustfmt::skip]
-pub const INSTRUCTIONS: [Instruction; 256] = [
-    //    0                                 1                                 2                                3                                 4                                 5                                 6                                7                                 8                               9                                 A                                      B                                 C                                 D                                 E                                F
-    /*0*/ I::new(7, Implied, brk),   I::new(6, IndirectX, ora), I::new(11, Implied, kil),  I::new(8, IndirectX, slo), I::new(3, ZeroPage, nop),  I::new(3, ZeroPage, ora),  I::new(5, ZeroPage, asl),  I::new(5, ZeroPage, slo),  I::new(3, Implied, php), I::new(2, Immediate, ora), I::new(2, Accumulator, acc_asl), I::new(2, Immediate, anc), I::new(4, Absolute, nop),  I::new(4, Absolute, ora),  I::new(6, Absolute, asl),  I::new(6, Absolute, slo),
-    /*1*/ I::new(2, Relative, bpl),  I::new(5, IndirectY, ora), I::new(11, Implied, kil),  I::new(8, IndirectY, slo), I::new(4, ZeroPageX, nop), I::new(4, ZeroPageX, ora), I::new(6, ZeroPageX, asl), I::new(6, ZeroPageX, slo), I::new(2, Implied, clc), I::new(4, AbsoluteY, ora), I::new(2, Implied, nop),         I::new(7, AbsoluteY, slo), I::new(4, AbsoluteX, nop), I::new(4, AbsoluteX, ora), I::new(7, AbsoluteX, asl), I::new(7, AbsoluteX, slo),
-    /*2*/ I::new(6, Absolute, jsr),  I::new(6, IndirectX, and), I::new(11, Implied, kil),  I::new(8, IndirectX, rla), I::new(3, ZeroPage, bit),  I::new(3, ZeroPage, and),  I::new(5, ZeroPage, rol),  I::new(5, ZeroPage, rla),  I::new(4, Implied, plp), I::new(2, Immediate, and), I::new(2, Accumulator, acc_rol), I::new(2, Immediate, anc), I::new(4, Absolute, bit),  I::new(4, Absolute, and),  I::new(6, Absolute, rol),  I::new(6, Absolute, rla),
-    /*3*/ I::new(2, Relative, bmi),  I::new(5, IndirectY, and), I::new(11, Implied, kil),  I::new(8, IndirectY, rla), I::new(4, ZeroPageX, nop), I::new(4, ZeroPageX, and), I::new(6, ZeroPageX, rol), I::new(6, ZeroPageX, rla), I::new(2, Implied, sec), I::new(4, AbsoluteY, and), I::new(2, Implied, nop),         I::new(7, AbsoluteY, rla), I::new(4, AbsoluteX, nop), I::new(4, AbsoluteX, and), I::new(7, AbsoluteX, rol), I::new(7, AbsoluteX, rla),
-    /*4*/ I::new(6, Implied, rti),   I::new(6, IndirectX, eor), I::new(11, Implied, kil),  I::new(8, IndirectX, sre), I::new(3, ZeroPage, nop),  I::new(3, ZeroPage, eor),  I::new(5, ZeroPage, lsr),  I::new(5, ZeroPage, sre),  I::new(3, Implied, pha), I::new(2, Immediate, eor), I::new(2, Accumulator, acc_lsr), I::new(2, Immediate, alr), I::new(3, Absolute, jmp),  I::new(4, Absolute, eor),  I::new(6, Absolute, lsr),  I::new(6, Absolute, sre),
-    /*5*/ I::new(2, Relative, bvc),  I::new(5, IndirectY, eor), I::new(11, Implied, kil),  I::new(8, IndirectY, sre), I::new(4, ZeroPageX, nop), I::new(4, ZeroPageX, eor), I::new(6, ZeroPageX, lsr), I::new(6, ZeroPageX, sre), I::new(2, Implied, cli), I::new(4, AbsoluteY, eor), I::new(2, Implied, nop),         I::new(7, AbsoluteY, sre), I::new(4, AbsoluteX, nop), I::new(4, AbsoluteX, eor), I::new(7, AbsoluteX, lsr), I::new(7, AbsoluteX, sre),
-    /*6*/ I::new(6, Implied, rts),   I::new(6, IndirectX, adc), I::new(11, Implied, kil),  I::new(8, IndirectX, rra), I::new(3, ZeroPage, nop),  I::new(3, ZeroPage, adc),  I::new(5, ZeroPage, ror),  I::new(5, ZeroPage, rra),  I::new(4, Implied, pla), I::new(2, Immediate, adc), I::new(2, Accumulator, acc_ror), I::new(2, Immediate, arr), I::new(5, Indirect, jmp),  I::new(4, Absolute, adc),  I::new(6, Absolute, ror),  I::new(6, Absolute, rra),
-    /*7*/ I::new(2, Relative, bvs),  I::new(5, IndirectY, adc), I::new(11, Implied, kil),  I::new(8, IndirectY, rra), I::new(4, ZeroPageX, nop), I::new(4, ZeroPageX, adc), I::new(6, ZeroPageX, ror), I::new(6, ZeroPageX, rra), I::new(2, Implied, sei), I::new(4, AbsoluteY, adc), I::new(2, Implied, nop),         I::new(7, AbsoluteY, rra), I::new(4, AbsoluteX, nop), I::new(4, AbsoluteX, adc), I::new(7, AbsoluteX, ror), I::new(7, AbsoluteX, rra),
-    /*8*/ I::new(2, Immediate, nop), I::new(6, IndirectX, sta), I::new(2, Immediate, nop), I::new(6, IndirectX, sax), I::new(3, ZeroPage, sty),  I::new(3, ZeroPage, sta),  I::new(3, ZeroPage, stx),  I::new(3, ZeroPage, sax),  I::new(2, Implied, dey), I::new(2, Immediate, nop), I::new(2, Implied, txa),         I::new(2, Immediate, ane), I::new(4, Absolute, sty),  I::new(4, Absolute, sta),  I::new(4, Absolute, stx),  I::new(4, Absolute, sax),
-    /*9*/ I::new(2, Relative, bcc),  I::new(6, IndirectY, sta), I::new(11, Implied, kil),  I::new(6, IndirectY, ahx), I::new(4, ZeroPageX, sty), I::new(4, ZeroPageX, sta), I::new(4, ZeroPageY, stx), I::new(4, ZeroPageY, sax), I::new(2, Implied, tya), I::new(5, AbsoluteY, sta), I::new(2, Implied, txs),         I::new(5, AbsoluteY, tas), I::new(5, AbsoluteX, shy), I::new(5, AbsoluteX, sta), I::new(5, AbsoluteY, shx), I::new(5, AbsoluteY, ahx),
-    /*A*/ I::new(2, Immediate, ldy), I::new(6, IndirectX, lda), I::new(2, Immediate, ldx), I::new(6, IndirectX, lax), I::new(3, ZeroPage, ldy),  I::new(3, ZeroPage, lda),  I::new(3, ZeroPage, ldx),  I::new(3, ZeroPage, lax),  I::new(2, Implied, tay), I::new(2, Immediate, lda), I::new(2, Implied, tax),         I::new(2, Immediate, lxa), I::new(4, Absolute, ldy),  I::new(4, Absolute, lda),  I::new(4, Absolute, ldx),  I::new(4, Absolute, lax),
-    /*B*/ I::new(2, Relative, bcs),  I::new(5, IndirectY, lda), I::new(11, Implied, kil),  I::new(5, IndirectY, lax), I::new(4, ZeroPageX, ldy), I::new(4, ZeroPageX, lda), I::new(4, ZeroPageY, ldx), I::new(4, ZeroPageY, lax), I::new(2, Implied, clv), I::new(4, AbsoluteY, lda), I::new(2, Implied, tsx),         I::new(4, AbsoluteY, las), I::new(4, AbsoluteX, ldy), I::new(4, AbsoluteX, lda), I::new(4, AbsoluteY, ldx), I::new(4, AbsoluteY, lax),
-    /*C*/ I::new(2, Immediate, cpy), I::new(6, IndirectX, cmp), I::new(2, Immediate, nop), I::new(8, IndirectX, dcp), I::new(3, ZeroPage, cpy),  I::new(3, ZeroPage, cmp),  I::new(5, ZeroPage, dec),  I::new(5, ZeroPage, dcp),  I::new(2, Implied, iny), I::new(2, Immediate, cmp), I::new(2, Implied, dex),         I::new(2, Immediate, axs), I::new(4, Absolute, cpy),  I::new(4, Absolute, cmp),  I::new(6, Absolute, dec),  I::new(6, Absolute, dcp),
-    /*D*/ I::new(2, Relative, bne),  I::new(5, IndirectY, cmp), I::new(11, Implied, kil),  I::new(8, IndirectY, dcp), I::new(4, ZeroPageX, nop), I::new(4, ZeroPageX, cmp), I::new(6, ZeroPageX, dec), I::new(6, ZeroPageX, dcp), I::new(2, Implied, cld), I::new(4, AbsoluteY, cmp), I::new(2, Implied, nop),         I::new(7, AbsoluteY, dcp), I::new(4, AbsoluteX, nop), I::new(4, AbsoluteX, cmp), I::new(7, AbsoluteX, dec), I::new(7, AbsoluteX, dcp),
-    /*E*/ I::new(2, Immediate, cpx), I::new(6, IndirectX, sbc), I::new(2, Immediate, nop), I::new(8, IndirectX, isc), I::new(3, ZeroPage, cpx),  I::new(3, ZeroPage, sbc),  I::new(5, ZeroPage, inc),  I::new(5, ZeroPage, isc),  I::new(2, Implied, inx), I::new(2, Immediate, sbc), I::new(2, Implied, nop),         I::new(2, Immediate, sbc), I::new(4, Absolute, cpx),  I::new(4, Absolute, sbc),  I::new(6, Absolute, inc),  I::new(6, Absolute, isc),
-    /*F*/ I::new(2, Relative, beq),  I::new(5, IndirectY, sbc), I::new(11, Implied, kil),  I::new(8, IndirectY, isc), I::new(4, ZeroPageX, nop), I::new(4, ZeroPageX, sbc), I::new(6, ZeroPageX, inc), I::new(6, ZeroPageX, isc), I::new(2, Implied, sed), I::new(4, AbsoluteY, sbc), I::new(2, Implied, nop),         I::new(7, AbsoluteY, isc), I::new(4, AbsoluteX, nop), I::new(4, AbsoluteX, sbc), I::new(7, AbsoluteX, inc), I::new(7, AbsoluteX, isc),
-];
+pub const INSTRUCTIONS: [Instruction; 256] = Instruction::new_batch([
+    //    0                    1                    2                    3                    4                    5                    6                    7                    8                  9                    A                          B                    C                    D                    E                    F
+    /*0*/ (7, Implied, brk),   (6, IndirectX, ora), (11, Implied, kil),  (8, IndirectX, slo), (3, ZeroPage, nop),  (3, ZeroPage, ora),  (5, ZeroPage, asl),  (5, ZeroPage, slo),  (3, Implied, php), (2, Immediate, ora), (2, Accumulator, acc_asl), (2, Immediate, anc), (4, Absolute, nop),  (4, Absolute, ora),  (6, Absolute, asl),  (6, Absolute, slo),
+    /*1*/ (2, Relative, bpl),  (5, IndirectY, ora), (11, Implied, kil),  (8, IndirectY, slo), (4, ZeroPageX, nop), (4, ZeroPageX, ora), (6, ZeroPageX, asl), (6, ZeroPageX, slo), (2, Implied, clc), (4, AbsoluteY, ora), (2, Implied, nop),         (7, AbsoluteY, slo), (4, AbsoluteX, nop), (4, AbsoluteX, ora), (7, AbsoluteX, asl), (7, AbsoluteX, slo),
+    /*2*/ (6, Absolute, jsr),  (6, IndirectX, and), (11, Implied, kil),  (8, IndirectX, rla), (3, ZeroPage, bit),  (3, ZeroPage, and),  (5, ZeroPage, rol),  (5, ZeroPage, rla),  (4, Implied, plp), (2, Immediate, and), (2, Accumulator, acc_rol), (2, Immediate, anc), (4, Absolute, bit),  (4, Absolute, and),  (6, Absolute, rol),  (6, Absolute, rla),
+    /*3*/ (2, Relative, bmi),  (5, IndirectY, and), (11, Implied, kil),  (8, IndirectY, rla), (4, ZeroPageX, nop), (4, ZeroPageX, and), (6, ZeroPageX, rol), (6, ZeroPageX, rla), (2, Implied, sec), (4, AbsoluteY, and), (2, Implied, nop),         (7, AbsoluteY, rla), (4, AbsoluteX, nop), (4, AbsoluteX, and), (7, AbsoluteX, rol), (7, AbsoluteX, rla),
+    /*4*/ (6, Implied, rti),   (6, IndirectX, eor), (11, Implied, kil),  (8, IndirectX, sre), (3, ZeroPage, nop),  (3, ZeroPage, eor),  (5, ZeroPage, lsr),  (5, ZeroPage, sre),  (3, Implied, pha), (2, Immediate, eor), (2, Accumulator, acc_lsr), (2, Immediate, alr), (3, Absolute, jmp),  (4, Absolute, eor),  (6, Absolute, lsr),  (6, Absolute, sre),
+    /*5*/ (2, Relative, bvc),  (5, IndirectY, eor), (11, Implied, kil),  (8, IndirectY, sre), (4, ZeroPageX, nop), (4, ZeroPageX, eor), (6, ZeroPageX, lsr), (6, ZeroPageX, sre), (2, Implied, cli), (4, AbsoluteY, eor), (2, Implied, nop),         (7, AbsoluteY, sre), (4, AbsoluteX, nop), (4, AbsoluteX, eor), (7, AbsoluteX, lsr), (7, AbsoluteX, sre),
+    /*6*/ (6, Implied, rts),   (6, IndirectX, adc), (11, Implied, kil),  (8, IndirectX, rra), (3, ZeroPage, nop),  (3, ZeroPage, adc),  (5, ZeroPage, ror),  (5, ZeroPage, rra),  (4, Implied, pla), (2, Immediate, adc), (2, Accumulator, acc_ror), (2, Immediate, arr), (5, Indirect, jmp),  (4, Absolute, adc),  (6, Absolute, ror),  (6, Absolute, rra),
+    /*7*/ (2, Relative, bvs),  (5, IndirectY, adc), (11, Implied, kil),  (8, IndirectY, rra), (4, ZeroPageX, nop), (4, ZeroPageX, adc), (6, ZeroPageX, ror), (6, ZeroPageX, rra), (2, Implied, sei), (4, AbsoluteY, adc), (2, Implied, nop),         (7, AbsoluteY, rra), (4, AbsoluteX, nop), (4, AbsoluteX, adc), (7, AbsoluteX, ror), (7, AbsoluteX, rra),
+    /*8*/ (2, Immediate, nop), (6, IndirectX, sta), (2, Immediate, nop), (6, IndirectX, sax), (3, ZeroPage, sty),  (3, ZeroPage, sta),  (3, ZeroPage, stx),  (3, ZeroPage, sax),  (2, Implied, dey), (2, Immediate, nop), (2, Implied, txa),         (2, Immediate, ane), (4, Absolute, sty),  (4, Absolute, sta),  (4, Absolute, stx),  (4, Absolute, sax),
+    /*9*/ (2, Relative, bcc),  (6, IndirectY, sta), (11, Implied, kil),  (6, IndirectY, ahx), (4, ZeroPageX, sty), (4, ZeroPageX, sta), (4, ZeroPageY, stx), (4, ZeroPageY, sax), (2, Implied, tya), (5, AbsoluteY, sta), (2, Implied, txs),         (5, AbsoluteY, tas), (5, AbsoluteX, shy), (5, AbsoluteX, sta), (5, AbsoluteY, shx), (5, AbsoluteY, ahx),
+    /*A*/ (2, Immediate, ldy), (6, IndirectX, lda), (2, Immediate, ldx), (6, IndirectX, lax), (3, ZeroPage, ldy),  (3, ZeroPage, lda),  (3, ZeroPage, ldx),  (3, ZeroPage, lax),  (2, Implied, tay), (2, Immediate, lda), (2, Implied, tax),         (2, Immediate, lxa), (4, Absolute, ldy),  (4, Absolute, lda),  (4, Absolute, ldx),  (4, Absolute, lax),
+    /*B*/ (2, Relative, bcs),  (5, IndirectY, lda), (11, Implied, kil),  (5, IndirectY, lax), (4, ZeroPageX, ldy), (4, ZeroPageX, lda), (4, ZeroPageY, ldx), (4, ZeroPageY, lax), (2, Implied, clv), (4, AbsoluteY, lda), (2, Implied, tsx),         (4, AbsoluteY, las), (4, AbsoluteX, ldy), (4, AbsoluteX, lda), (4, AbsoluteY, ldx), (4, AbsoluteY, lax),
+    /*C*/ (2, Immediate, cpy), (6, IndirectX, cmp), (2, Immediate, nop), (8, IndirectX, dcp), (3, ZeroPage, cpy),  (3, ZeroPage, cmp),  (5, ZeroPage, dec),  (5, ZeroPage, dcp),  (2, Implied, iny), (2, Immediate, cmp), (2, Implied, dex),         (2, Immediate, axs), (4, Absolute, cpy),  (4, Absolute, cmp),  (6, Absolute, dec),  (6, Absolute, dcp),
+    /*D*/ (2, Relative, bne),  (5, IndirectY, cmp), (11, Implied, kil),  (8, IndirectY, dcp), (4, ZeroPageX, nop), (4, ZeroPageX, cmp), (6, ZeroPageX, dec), (6, ZeroPageX, dcp), (2, Implied, cld), (4, AbsoluteY, cmp), (2, Implied, nop),         (7, AbsoluteY, dcp), (4, AbsoluteX, nop), (4, AbsoluteX, cmp), (7, AbsoluteX, dec), (7, AbsoluteX, dcp),
+    /*E*/ (2, Immediate, cpx), (6, IndirectX, sbc), (2, Immediate, nop), (8, IndirectX, isc), (3, ZeroPage, cpx),  (3, ZeroPage, sbc),  (5, ZeroPage, inc),  (5, ZeroPage, isc),  (2, Implied, inx), (2, Immediate, sbc), (2, Implied, nop),         (2, Immediate, sbc), (4, Absolute, cpx),  (4, Absolute, sbc),  (6, Absolute, inc),  (6, Absolute, isc),
+    /*F*/ (2, Relative, beq),  (5, IndirectY, sbc), (11, Implied, kil),  (8, IndirectY, isc), (4, ZeroPageX, nop), (4, ZeroPageX, sbc), (6, ZeroPageX, inc), (6, ZeroPageX, isc), (2, Implied, sed), (4, AbsoluteY, sbc), (2, Implied, nop),         (7, AbsoluteY, isc), (4, AbsoluteX, nop), (4, AbsoluteX, sbc), (7, AbsoluteX, inc), (7, AbsoluteX, isc),
+]);
 
 #[derive(Clone, Copy)]
 pub struct Instruction {
@@ -32,16 +30,27 @@ pub struct Instruction {
 }
 
 impl Instruction {
-    const fn new(
-        cycles: u8,
-        addressing_mode: AddressingMode,
-        execute: fn(&mut Cpu, AddressingMode),
-    ) -> Self {
-        Self {
-            cycles,
-            addressing_mode,
-            execute,
+    const fn new_batch(
+        properties_array: [(u8, AddressingMode, fn(&mut Cpu, AddressingMode)); 256],
+    ) -> [Instruction; 256] {
+        let mut instructions = [Instruction {
+            cycles: 0,
+            addressing_mode: Implied,
+            execute: |_, _| (),
+        }; 256];
+
+        let mut index = 0;
+        while index < 256 {
+            let properties = properties_array[index];
+            instructions[index] = Instruction {
+                cycles: properties.0,
+                addressing_mode: properties.1,
+                execute: properties.2,
+            };
+            index += 1;
         }
+
+        instructions
     }
 
     pub fn execute(&self, cpu: &mut Cpu) {
@@ -781,7 +790,7 @@ fn ahx(cpu: &mut Cpu, mode: AddressingMode) {
     let (addr, crossed) = mode.get(cpu);
 
     if crossed {
-         // This instruction has some inconsistent and weird behaviour and page crosses
+        // This instruction has some inconsistent and weird behaviour and page crosses
         let result = cpu.a_reg & cpu.x_reg & ((addr >> 8) as u8);
         cpu.write((addr & 0xFF) | (result as u16) << 8, result);
     } else {
@@ -796,7 +805,7 @@ fn tas(cpu: &mut Cpu, mode: AddressingMode) {
     cpu.s_reg = cpu.a_reg & cpu.x_reg;
 
     if crossed {
-         // This instruction has some inconsistent and weird behaviour and page crosses
+        // This instruction has some inconsistent and weird behaviour and page crosses
         let result = cpu.s_reg & ((addr >> 8) as u8);
         cpu.write((addr & 0xFF) | (result as u16) << 8, result);
     } else {
@@ -846,7 +855,6 @@ fn lax(cpu: &mut Cpu, mode: AddressingMode) {
     if crossed {
         cpu.cycles += 1
     }
-
 
     cpu.a_reg = value;
     cpu.x_reg = value;
