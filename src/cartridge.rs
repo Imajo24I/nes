@@ -1,6 +1,7 @@
 use std::fs::File;
 use std::io::{BufReader, Read};
 use std::path::Path;
+use crate::mapper::{Mapper, NRom};
 
 const HEADER_SIZE: usize = 16;
 const TRAINER_SIZE: i64 = 512;
@@ -10,6 +11,7 @@ const CHR_ROM_BANK_SIZE: usize = 8192;
 pub struct Cartridge {
     prg_rom: Vec<u8>,
     chr_rom: Vec<u8>,
+    mapper: Box<dyn Mapper>,
 
     mapper_id: u8,
     prg_banks: u8,
@@ -38,6 +40,7 @@ impl Cartridge {
         Ok(Self {
             prg_rom,
             chr_rom,
+            mapper: Box::new(NRom::new(header.prg_rom_chunks, header.chr_rom_chunks)),
 
             mapper_id: ((header.mapper_high >> 4) << 4) | (header.mapper_low >> 4),
             prg_banks: header.prg_rom_chunks,
@@ -45,23 +48,24 @@ impl Cartridge {
         })
     }
 
-    pub fn cpu_read(addr: u16) -> u8 {
-     0
+    pub fn cpu_read(&self, addr: u16) -> u8 {
+        self.prg_rom[self.mapper.map_cpu_read(addr)]
     }
 
-    pub fn cpu_write(addr: u16, data: u8) {
-     todo!()
+    pub fn cpu_write(&mut self, addr: u16, data: u8) {
+        self.prg_rom[self.mapper.map_cpu_write(addr)] = data;
     }
 
-    pub fn ppu_read(addr: u16) -> u8 {
-     0
+    pub fn ppu_read(&self, addr: u16) -> u8 {
+        self.chr_rom[self.mapper.map_ppu_read(addr)]
     }
 
-    pub fn ppu_write(addr: u16, data: u8) {
-     todo!()
+    pub fn ppu_write(&mut self, addr: u16, data: u8) {
+        self.chr_rom[self.mapper.map_ppu_write(addr)] = data;
     }
 }
 
+#[allow(unused)]
 pub struct CartridgeHeader {
     name: [u8; 4],
     prg_rom_chunks: u8,
