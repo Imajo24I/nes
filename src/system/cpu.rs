@@ -38,9 +38,7 @@ impl Cpu {
             bus,
         }
     }
-}
 
-impl Cpu {
     pub fn tick(&mut self) {
         if self.halted {
             return;
