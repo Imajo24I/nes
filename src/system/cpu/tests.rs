@@ -1,4 +1,4 @@
-use crate::cpu::Cpu;
+use crate::system::cpu::Cpu;
 use anyhow::Result;
 use rayon::prelude::*;
 use serde::Deserialize;
@@ -166,7 +166,7 @@ pub fn test_instructions() {
 fn load_instruction_tests(instruction: u8) -> Vec<Test> {
     let path = std::env::current_dir()
         .unwrap()
-        .join("test_data")
+        .join("../../../test_data")
         .join(format!("{:02x}.json", instruction));
 
     let file = File::open(&path).expect(&format!(

@@ -1,13 +1,19 @@
-use crate::cpu::Cpu;
+use cpu::Cpu;
 use anyhow::Result;
 use std::cell::RefCell;
 use std::path::Path;
 use std::rc::Rc;
 
 #[cfg(not(feature = "test_cpu"))]
-use crate::bus::Bus;
+use bus::Bus;
 #[cfg(feature = "test_cpu")]
-use crate::cpu::tests::Bus;
+use cpu::tests::Bus;
+
+pub mod cartridge;
+mod cpu;
+mod ppu;
+mod bus;
+mod mapper;
 
 pub struct System {
     cpu: Cpu,
@@ -25,10 +31,6 @@ impl System {
             bus,
             clock_counter: 0,
         })
-    }
-
-    pub fn insert_cartridge(&mut self) {
-        todo!()
     }
 
     pub fn reset(&mut self) {

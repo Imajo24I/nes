@@ -1,5 +1,5 @@
-use crate::cpu::instructions::AddressingMode::*;
-use crate::cpu::{Cpu, StatusFlag};
+use crate::system::cpu::instructions::AddressingMode::*;
+use crate::system::cpu::{Cpu, StatusFlag};
 
 #[rustfmt::skip]
 pub const INSTRUCTIONS: [Instruction; 256] = Instruction::new_batch([

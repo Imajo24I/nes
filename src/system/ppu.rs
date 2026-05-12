@@ -1,4 +1,4 @@
-use crate::cartridge::Cartridge;
+use crate::system::cartridge::Cartridge;
 use std::cell::RefCell;
 use std::rc::Rc;
 

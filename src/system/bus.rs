@@ -1,5 +1,5 @@
-use crate::cartridge::Cartridge;
-use crate::ppu::Ppu;
+use crate::system::cartridge::Cartridge;
+use crate::system::ppu::Ppu;
 use anyhow::Result;
 use std::cell::RefCell;
 use std::path::Path;
