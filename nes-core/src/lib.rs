@@ -15,7 +15,7 @@ mod ppu;
 mod bus;
 mod mapper;
 
-pub struct System {
+pub struct Nes {
     cpu: Cpu,
     bus: Rc<RefCell<Bus>>,
 
@@ -23,7 +23,7 @@ pub struct System {
     filepath: PathBuf,
 }
 
-impl System {
+impl Nes {
     pub fn new(filepath: PathBuf) -> Result<Self> {
         let bus = Rc::new(RefCell::new(Bus::new(&*filepath)?));
 

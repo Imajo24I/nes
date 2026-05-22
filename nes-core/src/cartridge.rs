@@ -1,7 +1,7 @@
 use std::fs::File;
 use std::io::{BufReader, Read};
 use std::path::Path;
-use crate::system::mapper::{Mapper, NRom};
+use crate::mapper::{Mapper, NRom};
 
 const HEADER_SIZE: usize = 16;
 const TRAINER_SIZE: i64 = 512;

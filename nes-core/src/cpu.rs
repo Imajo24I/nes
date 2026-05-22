@@ -2,9 +2,9 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 #[cfg(not(feature = "test_cpu"))]
-use crate::system::bus::Bus;
+use crate::bus::Bus;
 #[cfg(feature = "test_cpu")]
-use crate::system::cpu::tests::Bus;
+use crate::cpu::tests::Bus;
 #[cfg(feature = "test_cpu")]
 pub mod tests;
 

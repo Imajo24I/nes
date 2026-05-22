@@ -1,0 +1,10 @@
+[package]
+name = "nes"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "A NES emulator written in rust"
+
+[dependencies]
+anyhow.workspace = true
+nes-core = { path = "../nes-core" }
